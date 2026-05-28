@@ -3,7 +3,6 @@ package ra.edu.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ra.edu.model.Order;
-import ra.edu.service.impl.OrderServiceImpl;
 
 import java.util.List;
 
@@ -16,14 +15,14 @@ class OrderServiceTest {
     @BeforeEach
     void setUp() {
 
-        orderService = new OrderServiceImpl();
+        orderService = new ra.edu.service.OrderServiceImpl();
 
-        orderService.save(
+        orderService.addOrder(
                 Order.builder()
                         .customerName("An")
                         .product("Laptop")
                         .quantity(1)
-                        .totalAmount(1000.0)
+                        .totalAmount(2000.0)
                         .build()
         );
     }
@@ -31,7 +30,7 @@ class OrderServiceTest {
     @Test
     void getAllOrders_ReturnNonEmptyList() {
 
-        List<Order> orders = orderService.findAll();
+        List<Order> orders = orderService.getAllOrders();
 
         assertFalse(orders.isEmpty());
     }
@@ -39,7 +38,7 @@ class OrderServiceTest {
     @Test
     void getOrderById_Found() {
 
-        Order order = orderService.findById(1L);
+        Order order = orderService.getOrderById(1L);
 
         assertEquals("An", order.getCustomerName());
     }
@@ -49,7 +48,7 @@ class OrderServiceTest {
 
         assertThrows(
                 RuntimeException.class,
-                () -> orderService.findById(99L)
+                () -> orderService.getOrderById(99L)
         );
     }
 
@@ -57,13 +56,13 @@ class OrderServiceTest {
     void addOrder_Success() {
 
         Order order = Order.builder()
-                .customerName("Binh")
-                .product("Phone")
+                .customerName("Bình")
+                .product("Mouse")
                 .quantity(2)
                 .totalAmount(500.0)
                 .build();
 
-        Order saved = orderService.save(order);
+        Order saved = orderService.addOrder(order);
 
         assertNotNull(saved.getId());
     }
@@ -73,12 +72,12 @@ class OrderServiceTest {
 
         Order update = Order.builder()
                 .customerName("Updated")
-                .product("Tablet")
+                .product("Keyboard")
                 .quantity(3)
-                .totalAmount(900.0)
+                .totalAmount(1000.0)
                 .build();
 
-        Order result = orderService.update(1L, update);
+        Order result = orderService.updateOrder(1L, update);
 
         assertEquals("Updated", result.getCustomerName());
     }
@@ -86,8 +85,11 @@ class OrderServiceTest {
     @Test
     void deleteOrder_RemovesElement() {
 
-        orderService.delete(1L);
+        orderService.deleteOrder(1L);
 
-        assertEquals(0, orderService.findAll().size());
+        assertEquals(
+                0,
+                orderService.getAllOrders().size()
+        );
     }
 }

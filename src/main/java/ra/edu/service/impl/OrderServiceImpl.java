@@ -1,8 +1,7 @@
-package ra.edu.service.impl;
+package ra.edu.service;
 
 import org.springframework.stereotype.Service;
 import ra.edu.model.Order;
-import ra.edu.service.OrderService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +10,8 @@ import java.util.List;
 public class OrderServiceImpl implements OrderService {
 
     private final List<Order> orders = new ArrayList<>();
+
+    private Long currentId = 1L;
 
     @Override
     public List<Order> getAllOrders() {
@@ -24,13 +25,14 @@ public class OrderServiceImpl implements OrderService {
                 .filter(order -> order.getId().equals(id))
                 .findFirst()
                 .orElseThrow(() ->
-                        new RuntimeException("Order not found"));
+                        new RuntimeException("Order not found")
+                );
     }
 
     @Override
     public Order addOrder(Order order) {
 
-        order.setId((long) (orders.size() + 1));
+        order.setId(currentId++);
 
         orders.add(order);
 
@@ -38,14 +40,14 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Order updateOrder(Long id, Order order) {
+    public Order updateOrder(Long id, Order updatedOrder) {
 
         Order oldOrder = getOrderById(id);
 
-        oldOrder.setCustomerName(order.getCustomerName());
-        oldOrder.setProduct(order.getProduct());
-        oldOrder.setQuantity(order.getQuantity());
-        oldOrder.setTotalAmount(order.getTotalAmount());
+        oldOrder.setCustomerName(updatedOrder.getCustomerName());
+        oldOrder.setProduct(updatedOrder.getProduct());
+        oldOrder.setQuantity(updatedOrder.getQuantity());
+        oldOrder.setTotalAmount(updatedOrder.getTotalAmount());
 
         return oldOrder;
     }
